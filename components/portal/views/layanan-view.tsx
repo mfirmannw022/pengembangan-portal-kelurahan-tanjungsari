@@ -1,12 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, Search, Sparkles, Clock, Wallet } from 'lucide-react'
+import { ChevronDown, Search, Sparkles, Clock, Wallet, FileDown, ExternalLink } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SERVICES, type ServiceCategory } from '@/lib/kelurahan-data'
+import { SERVICES, TEMPLATE_TITLES, templateUrl, type ServiceCategory } from '@/lib/kelurahan-data'
 import { ViewLayout } from './view-layout'
 
-const CATEGORIES: ('Semua' | ServiceCategory)[] = ['Semua', 'Kependudukan', 'Surat Keterangan', 'Kesejahteraan', 'Usaha']
+const CATEGORIES: ('Semua' | ServiceCategory)[] = ['Semua', 'Kependudukan', 'Surat Keterangan', 'Surat Pernyataan', 'Kesejahteraan', 'Usaha']
 
 export function LayananView({ onAsk }: { onAsk: (text: string) => void }) {
   const [query, setQuery] = useState('')
@@ -86,6 +86,34 @@ export function LayananView({ onAsk }: { onAsk: (text: string) => void }) {
                       {s.steps.map((r) => <li key={r}>{r}</li>)}
                     </ol>
                   </div>
+                  {(s.templates?.length || s.sourceUrl) && (
+                    <div className="md:col-span-2">
+                      <h3 className="mb-2 text-sm font-semibold">Contoh berkas</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {s.templates?.map((t) => (
+                          <a
+                            key={t}
+                            href={templateUrl(t)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-accent"
+                          >
+                            <FileDown className="size-4 text-brand-teal" aria-hidden="true" /> {TEMPLATE_TITLES[t]} (PDF)
+                          </a>
+                        ))}
+                        {s.sourceUrl && (
+                          <a
+                            href={s.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline"
+                          >
+                            <ExternalLink className="size-4" aria-hidden="true" /> Ajukan di SSW Alfa
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-3 md:col-span-2">
                     <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                       <Clock className="size-4" aria-hidden="true" /> {s.duration}

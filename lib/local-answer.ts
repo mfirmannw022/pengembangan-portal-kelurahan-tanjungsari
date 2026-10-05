@@ -1,16 +1,35 @@
-import { ANNOUNCEMENTS, KELURAHAN, SERVICES, WILAYAH, type Service } from './kelurahan-data'
+import {
+  ANNOUNCEMENTS,
+  KELURAHAN,
+  LEMBAGA,
+  PEGAWAI,
+  SERVICES,
+  TEMPLATE_TITLES,
+  WILAYAH,
+  pad2,
+  templateUrl,
+  type Announcement,
+  type Service,
+} from './kelurahan-data'
 
 type Lang = 'id' | 'jv' | 'en'
 
 const SERVICE_KEYWORDS: Record<string, string[]> = {
   ktp: ['ktp', 'e-ktp', 'ktp-el', 'kartu tanda penduduk', 'identity card', 'id card'],
   kk: ['kk', 'kartu keluarga', 'pecah kk', 'family card'],
-  'akta-lahir': ['akta', 'akte', 'kelahiran', 'lahir', 'birth'],
-  pindah: ['pindah', 'pindahan', 'skpwni', 'move', 'relocat'],
+  'akta-lahir': ['akta kelahiran', 'akte kelahiran', 'kelahiran', 'lahir', 'birth'],
+  pindah: ['pindah', 'pindahan', 'skpwni', 'skdwni', 'move', 'relocat'],
+  'pengantar-nikah': ['pengantar nikah', 'mau nikah', 'daftar nikah', 'kua'],
+  skaw: ['ahli waris', 'skaw', 'warisan', 'waris'],
+  'domisili-lembaga': ['domisili', 'lembaga', 'yayasan', 'tempat usaha', 'sku', 'usaha', 'umkm'],
+  'belum-menikah-lagi': ['menikah lagi', 'janda', 'duda'],
+  'belum-menikah': ['belum menikah', 'belum pernah menikah', 'lajang', 'single'],
+  'tidak-memiliki-rumah': ['rumah', 'rusun', 'rusunawa', 'kpr'],
+  penghasilan: ['penghasilan', 'non formal', 'pendapatan', 'gaji', 'income'],
+  'kuasa-pensiun': ['pensiun', 'kuasa'],
+  'bpkb-hilang': ['bpkb'],
   sktm: ['sktm', 'tidak mampu', 'miskin', 'beasiswa', 'keringanan', 'low income'],
   bansos: ['bansos', 'bantuan', 'kis', 'bpjs', 'dtks', 'social aid'],
-  domisili: ['domisili', 'tempat tinggal', 'kos', 'kontrak', 'residence'],
-  sku: ['sku', 'usaha', 'umkm', 'dagang', 'business'],
 }
 
 const has = (q: string, words: string[]) => words.some((w) => new RegExp(`(^|[^a-z])${w}`, 'i').test(q))
@@ -43,7 +62,48 @@ function serviceAnswer(s: Service, lang: Lang) {
   const t = T[lang]
   return `**${s.title}**\n\n${s.summary}\n\n**${t.syarat}:**\n${s.requirements.map((r) => `- ${r}`).join('\n')}\n\n**${t.alur}:**\n${s.steps
     .map((r, i) => `${i + 1}. ${r}`)
-    .join('\n')}\n\n- **${t.estimasi}:** ${s.duration}\n- **${t.biaya}:** ${s.fee}\n\n${t.next}`
+    .join('\n')}\n\n- **${t.estimasi}:** ${s.duration}\n- **${t.biaya}:** ${s.fee}${
+    s.templates?.length
+      ? `\n\n**${lang === 'en' ? 'Sample letter (PDF)' : 'Contoh berkas (PDF)'}:**\n${s.templates
+          .map((id) => `- [${TEMPLATE_TITLES[id]}](${templateUrl(id)})`)
+          .join('\n')}`
+      : ''
+  }${s.sourceUrl ? `\n\n[${lang === 'en' ? 'Official source (SSW Alfa)' : 'Sumber resmi SSW Alfa'}](${s.sourceUrl})` : ''}\n\n${t.next}`
+}
+
+function lembagaAnswer(q: string) {
+  const rw = q.match(/rw\s*0?(\d{1,2})/i)?.[1]
+  const rt = q.match(/rt\s*0?(\d{1,2})/i)?.[1]
+  const rwN = rw ? Number(rw) : undefined
+  const rtN = rt ? Number(rt) : undefined
+  if (rwN === undefined && rtN === undefined) return null
+
+  let rows = LEMBAGA.filter((l) => l.lembaga !== 'LPMK')
+  if (rwN !== undefined) rows = rows.filter((l) => l.rw === rwN)
+  if (rtN !== undefined) rows = rows.filter((l) => l.lembaga === 'RT' && l.rt === rtN)
+  else if (!/\bketua rt|daftar rt|semua rt/i.test(q)) rows = rows.filter((l) => l.lembaga === 'RW' || rwN !== undefined)
+
+  if (rows.length === 0)
+    return `Data ${rtN ? `RT ${pad2(rtN)} ` : ''}${rwN ? `RW ${pad2(rwN)}` : ''} tidak ditemukan. Kelurahan Tanjungsari memiliki ${WILAYAH.jumlahRW} RW: ${WILAYAH.rtPerRW.map((r) => `RW ${pad2(r.rw)} (${r.jumlahRT} RT)`).join(', ')}.`
+
+  const lines = rows.slice(0, 20).map((l) =>
+    l.lembaga === 'RW'
+      ? `- **Ketua RW ${pad2(l.rw)}** — ${l.ketua} · ${l.alamat} · [${l.telepon}](tel:${l.telepon})`
+      : `- **RT ${pad2(l.rt)} / RW ${pad2(l.rw)}** — ${l.ketua} · ${l.alamat} · [${l.telepon}](tel:${l.telepon})`,
+  )
+  return `**Pengurus ${rtN ? `RT ${pad2(rtN)} ` : ''}${rwN ? `RW ${pad2(rwN)}` : ''} Kelurahan Tanjungsari** (periode 2023–2027)\n\n${lines.join('\n')}\n\nData lengkap tersedia di menu **Data & Peta Wilayah**.`
+}
+
+function pegawaiAnswer() {
+  return `**Perangkat Kelurahan Tanjungsari**\n\n${PEGAWAI.filter((p) => !p.jabatan.includes('Kontrak'))
+    .map((p) => `- **${p.jabatan}** — ${p.nama} · [${p.telepon}](tel:${p.telepon})`)
+    .join('\n')}\n\nKantor: ${KELURAHAN.telepon} · ${KELURAHAN.email}`
+}
+
+function templateListAnswer() {
+  return `**Contoh berkas surat menyurat (PDF)**\n\n${Object.entries(TEMPLATE_TITLES)
+    .map(([id, title]) => `- [${title}](${templateUrl(id)})`)
+    .join('\n')}\n\nIsi template sesuai data asli, tempel meterai Rp10.000 bila diminta, lalu bawa ke loket kelurahan atau unggah di SSW Alfa.`
 }
 
 function wilayahAnswer(lang: Lang) {
@@ -65,9 +125,12 @@ function kontakAnswer(lang: Lang) {
   return `**Kantor Kelurahan Tanjungsari**\n\n- **Alamat:** ${k.alamat}\n- **Jam layanan:** ${k.jamLayanan} (Sabtu, Minggu & libur nasional tutup)\n- **Telepon:** ${k.telepon}\n- **Email:** ${k.email}\n\n[Buka di Google Maps](${k.mapsUrl})`
 }
 
-function pengumumanAnswer(lang: Lang) {
-  const head = lang === 'en' ? '**Latest announcements**' : lang === 'jv' ? '**Pengumuman anyar**' : '**Pengumuman terbaru**'
-  return `${head}\n\n${ANNOUNCEMENTS.map((a) => `- **${a.title}** (${a.date}) — ${a.body}`).join('\n')}`
+function pengumumanAnswer(lang: Lang, extra: Announcement[]) {
+  const head = lang === 'en' ? '**Latest announcements**' : lang === 'jv' ? '**Pengumuman anyar**' : '**Info terbaru**'
+  return `${head}\n\n${[...extra, ...ANNOUNCEMENTS]
+    .slice(0, 8)
+    .map((a) => `- **${a.title}** (${a.date}) — ${a.body}`)
+    .join('\n')}`
 }
 
 function pengaduanAnswer(lang: Lang) {
@@ -85,19 +148,28 @@ function helpAnswer(lang: Lang) {
   return `Saya bisa membantu informasi seputar Kelurahan Tanjungsari. Coba tanyakan tentang:\n\n${list}\n- Jumlah RT/RW dan penduduk\n- Jam layanan dan lokasi kantor\n- Pengumuman dan cara pengaduan\n\nUntuk pertanyaan lain, silakan hubungi kantor kelurahan di ${KELURAHAN.telepon}.`
 }
 
-export function localAnswer(question: string, lang: Lang = 'id') {
+export function localAnswer(question: string, lang: Lang = 'id', extraNews: Announcement[] = []) {
   const q = question.toLowerCase()
 
-  if (has(q, ['rt', 'rw', 'penduduk', 'warga ada', 'jiwa', 'wilayah', 'peta', 'lurah', 'kode pos', 'population', 'map', 'area']))
-    return wilayahAnswer(lang)
+  const lembaga = lembagaAnswer(q)
+  if (lembaga) return lembaga
+
+  if (has(q, ['template', 'contoh surat', 'contoh berkas', 'format surat', 'pdf', 'blanko', 'formulir']) && !SERVICES.some((s) => has(q, SERVICE_KEYWORDS[s.id] ?? [])))
+    return templateListAnswer()
+
+  if (has(q, ['perangkat', 'pegawai', 'sekretaris', 'seksi', 'kasi', 'staf', 'staff', 'lurah siapa', 'siapa lurah']))
+    return pegawaiAnswer()
 
   const matched = SERVICES.filter((s) => has(q, SERVICE_KEYWORDS[s.id] ?? []))
   if (matched.length > 0) return matched.slice(0, 2).map((s) => serviceAnswer(s, lang)).join('\n\n---\n\n')
 
+  if (has(q, ['rt', 'rw', 'penduduk', 'warga ada', 'jiwa', 'wilayah', 'peta', 'lurah', 'kode pos', 'batas', 'population', 'map', 'area']))
+    return wilayahAnswer(lang)
+
   if (has(q, ['jam', 'buka', 'bukak', 'lokasi', 'alamat', 'kantor', 'telepon', 'telp', 'email', 'kontak', 'rute', 'hours', 'address', 'where', 'contact']))
     return kontakAnswer(lang)
   if (has(q, ['pengumuman', 'kegiatan', 'posyandu', 'kerja bakti', 'info', 'berita', 'news', 'event']))
-    return pengumumanAnswer(lang)
+    return pengumumanAnswer(lang, extraNews)
   if (has(q, ['aduan', 'pengaduan', 'lapor', 'keluhan', 'banjir', 'sampah', 'complain', 'report']))
     return pengaduanAnswer(lang)
 

@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { Building2, Home, Mail, Sparkles, UserRound, Users } from 'lucide-react'
 import { KELURAHAN, WILAYAH } from '@/lib/kelurahan-data'
 import { ViewLayout } from './view-layout'
+import { LembagaDirectory } from './lembaga-directory'
 
 const WilayahMap = dynamic(() => import('./wilayah-map'), {
   ssr: false,
@@ -78,8 +79,13 @@ export function WilayahView({ onAsk }: { onAsk: (text: string) => void }) {
         <div className="isolate h-[26rem] overflow-hidden rounded-2xl border border-border">
           <WilayahMap />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Sumber: {WILAYAH.sumber}.</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Batas: utara {KELURAHAN.batas.utara.toLowerCase()}, timur {KELURAHAN.batas.timur.toLowerCase()}, selatan{' '}
+          {KELURAHAN.batas.selatan}, barat {KELURAHAN.batas.barat}.
+        </p>
       </section>
+
+      <LembagaDirectory />
 
       <button
         type="button"
