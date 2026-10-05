@@ -1,4 +1,4 @@
-export type View = 'chat' | 'layanan' | 'pengumuman' | 'pengaduan' | 'kontak'
+export type View = 'chat' | 'layanan' | 'pengumuman' | 'pengaduan' | 'kontak' | 'wilayah'
 
 export type Language = 'id' | 'jv' | 'en'
 

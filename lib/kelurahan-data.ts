@@ -6,7 +6,21 @@ export const KELURAHAN = {
   telepon: '(031) 7496640',
   email: 'kel_tanjungsari@surabaya.go.id',
   jamLayanan: 'Senin – Jumat, 07.30 – 16.00 WIB',
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kantor+Kelurahan+Tanjungsari+Surabaya',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=-7.2601331,112.6913689',
+  kantorKoordinat: [-7.2601331, 112.6913689] as [number, number],
+}
+
+export const WILAYAH = {
+  lurah: 'Mohamad Feryadiwinarso',
+  kodePos: '60187',
+  jumlahRW: 4,
+  jumlahRT: 47,
+  ketuaRTLaki: 41,
+  ketuaRTPerempuan: 6,
+  jumlahPenduduk: 11983,
+  tahunData: 2026,
+  daftarRW: ['RW 01', 'RW 02', 'RW 03', 'RW 04'],
+  sumber: 'Data publik Kelurahan Tanjungsari / Pemkot Surabaya (2026) dan batas wilayah OpenStreetMap',
 }
 
 export type ServiceCategory = 'Kependudukan' | 'Surat Keterangan' | 'Kesejahteraan' | 'Usaha'
@@ -232,6 +246,7 @@ export const SUGGESTIONS = [
   { label: 'Ngurus surat pindah', prompt: 'Lek kate ngurus surat pindah syarat e opo wae?' },
   { label: 'SKTM untuk sekolah', prompt: 'Persyaratan Surat Keterangan Tidak Mampu untuk sekolah' },
   { label: 'Jam & lokasi kantor', prompt: 'Jam berapa kantor kelurahan buka dan di mana lokasinya?' },
+  { label: 'Jumlah RT & RW', prompt: 'Ada berapa RT dan RW di Kelurahan Tanjungsari?' },
 ]
 
 export function buildKnowledgeBase() {
@@ -252,6 +267,15 @@ Email: ${KELURAHAN.email}
 Jam layanan: ${KELURAHAN.jamLayanan}. Sabtu, Minggu, dan libur nasional tutup.
 Layanan online adminduk Surabaya: Klampid New Generation (klampid.disdukcapil.surabaya.go.id).
 Pengaduan warga Kota Surabaya: Command Center 112 dan WargaKu Surabaya.
+
+## Data Wilayah (${WILAYAH.tahunData})
+Lurah: ${WILAYAH.lurah}
+Kode pos: ${WILAYAH.kodePos}
+Jumlah RW: ${WILAYAH.jumlahRW} (${WILAYAH.daftarRW.join(', ')})
+Jumlah RT: ${WILAYAH.jumlahRT} (ketua RT laki-laki ${WILAYAH.ketuaRTLaki}, perempuan ${WILAYAH.ketuaRTPerempuan})
+Jumlah penduduk: ${WILAYAH.jumlahPenduduk.toLocaleString('id-ID')} jiwa
+Kantor kelurahan berada di wilayah RW 02. Peta wilayah tersedia di menu "Data & Peta Wilayah".
+Rincian jumlah RT per RW belum tersedia di data publik; tanyakan langsung ke kantor kelurahan.
 
 ## Layanan
 ${services}

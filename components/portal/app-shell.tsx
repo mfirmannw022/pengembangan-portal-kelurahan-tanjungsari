@@ -11,6 +11,7 @@ import { LayananView } from './views/layanan-view'
 import { PengumumanView } from './views/pengumuman-view'
 import { PengaduanView } from './views/pengaduan-view'
 import { KontakView } from './views/kontak-view'
+import { WilayahView } from './views/wilayah-view'
 import type { Language, View } from './types'
 
 export function AppShell() {
@@ -82,6 +83,7 @@ export function AppShell() {
           {view === 'pengumuman' && <PengumumanView onAsk={ask} />}
           {view === 'pengaduan' && <PengaduanView onAsk={ask} />}
           {view === 'kontak' && <KontakView onAsk={ask} />}
+          {view === 'wilayah' && <WilayahView onAsk={ask} />}
         </main>
       </div>
     </div>

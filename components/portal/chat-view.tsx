@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import type { UseChatHelpers } from '@ai-sdk/react'
 import type { UIMessage } from 'ai'
-import { FileText, Megaphone, MessageCircleWarning, MapPin, RotateCcw } from 'lucide-react'
+import { FileText, Map, MessageCircleWarning, MapPin, RotateCcw } from 'lucide-react'
 import { SUGGESTIONS } from '@/lib/kelurahan-data'
 import { PromptInput } from './prompt-input'
 import { AssistantAvatar, ChatMessage } from './chat-message'
@@ -19,7 +19,7 @@ type ChatViewProps = {
 
 const FEATURES: { view: View; title: string; desc: string; icon: typeof FileText }[] = [
   { view: 'layanan', title: 'Layanan & Syarat', desc: 'Daftar berkas tiap layanan', icon: FileText },
-  { view: 'pengumuman', title: 'Pengumuman', desc: 'Info kegiatan terbaru', icon: Megaphone },
+  { view: 'wilayah', title: 'Peta & Data RT/RW', desc: '4 RW · 47 RT · peta wilayah', icon: Map },
   { view: 'pengaduan', title: 'Pengaduan', desc: 'Laporkan masalah lingkungan', icon: MessageCircleWarning },
   { view: 'kontak', title: 'Kontak & Lokasi', desc: 'Alamat dan jam layanan', icon: MapPin },
 ]

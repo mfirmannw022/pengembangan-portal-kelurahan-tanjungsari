@@ -1,6 +1,6 @@
 'use client'
 
-import { FileText, Landmark, Megaphone, MessageCircleWarning, MapPin, MessageSquare, Plus, Clock } from 'lucide-react'
+import { FileText, Landmark, Map, Megaphone, MessageCircleWarning, MapPin, MessageSquare, Plus, Clock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { KELURAHAN } from '@/lib/kelurahan-data'
 import type { View } from './types'
@@ -8,6 +8,7 @@ import type { View } from './types'
 const NAV: { view: View; label: string; icon: typeof MessageSquare }[] = [
   { view: 'chat', label: 'Asisten AI', icon: MessageSquare },
   { view: 'layanan', label: 'Layanan & Syarat', icon: FileText },
+  { view: 'wilayah', label: 'Data & Peta Wilayah', icon: Map },
   { view: 'pengumuman', label: 'Pengumuman', icon: Megaphone },
   { view: 'pengaduan', label: 'Pengaduan Warga', icon: MessageCircleWarning },
   { view: 'kontak', label: 'Kontak & Lokasi', icon: MapPin },
