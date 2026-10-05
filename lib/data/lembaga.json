@@ -1,0 +1,522 @@
+[
+  {
+    "lembaga": "LPMK",
+    "rw": 0,
+    "rt": 0,
+    "ketua": "MOCH. FATHUL ULUM",
+    "alamat": "TANJUNGSARI 4/5",
+    "periode": "2023 - 2027",
+    "telepon": "085648505774",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RW",
+    "rw": 1,
+    "rt": 0,
+    "ketua": "HENRY SUBIANTORO",
+    "alamat": "DARMO PERMAI UTARA 10/31",
+    "periode": "2023 - 2027",
+    "telepon": "0816521872",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 1,
+    "ketua": "LAM,. SOEN PENG",
+    "alamat": "DARMO PERMAI UTARA 1/18",
+    "periode": "2023 - 2027",
+    "telepon": "0811328321",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 2,
+    "ketua": "ANTON SASANADI",
+    "alamat": "DARMO PERMAI UTARA 2/21",
+    "periode": "2023 - 2027",
+    "telepon": "08158871160",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 3,
+    "ketua": "AHMAD FAJAR SYAHPUTRA",
+    "alamat": "DARMO PERMAI UTARA 3/17",
+    "periode": "2023 - 2027",
+    "telepon": "087839792377",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 4,
+    "ketua": "BAMBANG BUNAWAN WIBOWO",
+    "alamat": "DARMO PERMAI UTARA 4/14",
+    "periode": "2023 - 2027",
+    "telepon": "083856191474",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 5,
+    "ketua": "SUPRIADI MOEGNI, IR",
+    "alamat": "DARMO PERMAI UTARA 6/4",
+    "periode": "2023 - 2027",
+    "telepon": "081392928054",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 6,
+    "ketua": "MADJI WINOTO, SH. HK",
+    "alamat": "TAMAN DARMO PERMAI UTARA 3/22",
+    "periode": "2023 - 2027",
+    "telepon": "081253822559",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 7,
+    "ketua": "SANTOSO",
+    "alamat": "TAMAN DARMO PERMAI UTARA 1/15",
+    "periode": "2023 - 2027",
+    "telepon": "0818331005",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 1,
+    "rt": 8,
+    "ketua": "JONNY SUGIARTO HIDAYAT",
+    "alamat": "DARMO PERMAI UTARA 15/35",
+    "periode": "2023 - 2027",
+    "telepon": "081330142383",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RW",
+    "rw": 2,
+    "rt": 0,
+    "ketua": "SAFI'I",
+    "alamat": "TANJUNGSARI 4/1-A",
+    "periode": "2023 - 2027",
+    "telepon": "082233199299",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 1,
+    "ketua": "DIDIK SUNARYO",
+    "alamat": "TANJUNGSARI 139",
+    "periode": "2023 - 2027",
+    "telepon": "081335546499",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 2,
+    "ketua": "SUYITNO, PH.c",
+    "alamat": "TANJUNGSARI 32",
+    "periode": "2023 - 2027",
+    "telepon": "085100176894",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 3,
+    "ketua": "ANIK SUPARTI",
+    "alamat": "TANJUNGSARI 3/103",
+    "periode": "2023 - 2027",
+    "telepon": "087821205337",
+    "jenisKelamin": "P"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 4,
+    "ketua": "YULI KASIATI",
+    "alamat": "TANJUNGSARI 3/39",
+    "periode": "2023 - 2027",
+    "telepon": "085608155308",
+    "jenisKelamin": "P"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 5,
+    "ketua": "SUGIYANTO, ST",
+    "alamat": "TANJUNGSARI GG TERATAI 5",
+    "periode": "2023 - 2027",
+    "telepon": "085730095731",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 6,
+    "ketua": "DWI KARYANINGSIH",
+    "alamat": "TANJUNGSARI 4/2",
+    "periode": "2023 - 2027",
+    "telepon": "085730839099",
+    "jenisKelamin": "P"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 7,
+    "ketua": "SAKIR PRAYITNO",
+    "alamat": "TANJUNGSARI NO.35",
+    "periode": "2023 - 2027",
+    "telepon": "085257687080",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 8,
+    "ketua": "BAMBANG SETIYONO",
+    "alamat": "TANJUNGSARI JAYA 2/8",
+    "periode": "2023 - 2027",
+    "telepon": "089525362444",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 9,
+    "ketua": "SRI HANDAYANI",
+    "alamat": "TANJUNGSARI 4/55-A",
+    "periode": "2023 - 2027",
+    "telepon": "085947600321",
+    "jenisKelamin": "P"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 10,
+    "ketua": "RYAN TAUFIQ HIDAYAT",
+    "alamat": "TANJUNGSARI 4/46",
+    "periode": "2023 - 2027",
+    "telepon": "08383987333",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 11,
+    "ketua": "YUNARI",
+    "alamat": "TANJUNGSARI JAYA 7/3",
+    "periode": "2023 - 2027",
+    "telepon": "082334150842",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 12,
+    "ketua": "MA'ARIF",
+    "alamat": "TANJUNGSARI 4/68",
+    "periode": "2023 - 2027",
+    "telepon": "081230091080",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 13,
+    "ketua": "SULIANTO",
+    "alamat": "TANJUNGSARI 5 / 33",
+    "periode": "2023 - 2027",
+    "telepon": "081216678422",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 14,
+    "ketua": "AGUS LISTYO EFENDI",
+    "alamat": "TANJUNGSARI JAYA 5/20",
+    "periode": "2023 - 2027",
+    "telepon": "081615461734",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 15,
+    "ketua": "DIRWANTO",
+    "alamat": "TANJUNGSARI JAYA 9/8",
+    "periode": "2023 - 2027",
+    "telepon": "089504455779",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 16,
+    "ketua": "RUDI HARTONO",
+    "alamat": "JL. TANJUNGSARI JAYA BHAKTI NO.4",
+    "periode": "2023 - 2027",
+    "telepon": "082231443933",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 17,
+    "ketua": "DJUMIYATI",
+    "alamat": "TANJUNGSARI 6/15",
+    "periode": "2023 - 2027",
+    "telepon": "083854667555",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 2,
+    "rt": 18,
+    "ketua": "AHMAD KHOLIL",
+    "alamat": "TANJUNGSARI JAYA BHAKTI 19",
+    "periode": "2023 - 2027",
+    "telepon": "08991616070",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RW",
+    "rw": 3,
+    "rt": 0,
+    "ketua": "ANTON ONGKODJOJO",
+    "alamat": "TANJUNGSARI BARU 5/19",
+    "periode": "2023 - 2027",
+    "telepon": "089528502777",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 1,
+    "ketua": "DRS.YULIANTO",
+    "alamat": "TAMAN SATELITE TIMUR KK-1",
+    "periode": "2023 - 2027",
+    "telepon": "08123021044",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 2,
+    "ketua": "YOHAN ISWAHYUDI",
+    "alamat": "TANJUNGSARI BARU II/35",
+    "periode": "2023 - 2027",
+    "telepon": "081703268619",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 3,
+    "ketua": "IRWANTO, SUKARDI",
+    "alamat": "SATELIT TIMUR 2/JJ-26",
+    "periode": "2023 - 2027",
+    "telepon": "0811334526",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 4,
+    "ketua": "LIM, JANSEN RAMLI",
+    "alamat": "TANJUNGSARI BARU 4/15",
+    "periode": "2023 - 2027",
+    "telepon": "085100904129",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 5,
+    "ketua": "DANIEL SETIAWAN SAPUTRA",
+    "alamat": "TANJUNGSARI BARU 8/QQ7",
+    "periode": "2023 - 2027",
+    "telepon": "081330335999",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 6,
+    "ketua": "RUDIANTO HANDJAJA",
+    "alamat": "SATELIT UTARA 09/JT-11",
+    "periode": "2023 - 2027",
+    "telepon": "0817313875",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 7,
+    "ketua": "NURMA HANIK, SS",
+    "alamat": "JL. RAYA SATELIT UTARA VI/HT.17",
+    "periode": "2023 - 2027",
+    "telepon": "08123247930",
+    "jenisKelamin": "P"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 8,
+    "ketua": "YULIANTO, SH",
+    "alamat": "Raya Tengger Kandangan Blok 57A/20",
+    "periode": "2023 - 2027",
+    "telepon": "085101690269",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 9,
+    "ketua": "Drs.HARJONO OETAMA",
+    "alamat": "SATELITE UTARA 5/FT-12",
+    "periode": "2023 - 2027",
+    "telepon": "08101690269",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 10,
+    "ketua": "GANTORO",
+    "alamat": "JL.NEPTUNUS ES-7",
+    "periode": "2023 - 2027",
+    "telepon": "083857577979",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 11,
+    "ketua": "DANIEL AGUNG PRIYO SANTOSO",
+    "alamat": "SATELIT INDAH 1/IN-7",
+    "periode": "2023 - 2027",
+    "telepon": "08165453553",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 3,
+    "rt": 12,
+    "ketua": "ALIK GAUTAMA",
+    "alamat": "RAYA SATELITE BARAT JN-20-A",
+    "periode": "2023 - 2027",
+    "telepon": "08130099269",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RW",
+    "rw": 4,
+    "rt": 0,
+    "ketua": "RUDY SOENARDI",
+    "alamat": "DARMO HARAPAN 04/EK-07",
+    "periode": "2023 - 2027",
+    "telepon": "0811324975",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 1,
+    "ketua": "TONY SANJAYA",
+    "alamat": "TAMAN DARMO HARAPAN EC-26",
+    "periode": "2023 - 2027",
+    "telepon": "085100747700",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 2,
+    "ketua": "SULENDRA",
+    "alamat": "DARMO HARAPAN 8/EB-22",
+    "periode": "2023 - 2027",
+    "telepon": "081331145000",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 3,
+    "ketua": "HARTAMTO",
+    "alamat": "DARMO HARAPAN 6/ED-18",
+    "periode": "2023 - 2027",
+    "telepon": "081235038780",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 4,
+    "ketua": "GUNARDI HERRY KOHARTONO",
+    "alamat": "DARMO HARAPAN UTARA 2/EN - 33",
+    "periode": "2023 - 2027",
+    "telepon": "0818539530",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 5,
+    "ketua": "AHMAD SUPRIATNA SH",
+    "alamat": "DARMO HARAPAN 3/EG-19",
+    "periode": "2023 - 2027",
+    "telepon": "082131131162",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 6,
+    "ketua": "DR. SOELOENG BOEDIANTO S.",
+    "alamat": "Darmo Harapan utara 6/EW7",
+    "periode": "2023 - 2027",
+    "telepon": "0811312560",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 7,
+    "ketua": "Ir. ALBERT ASALI",
+    "alamat": "TAMAN DARMO HARAPAN 2/EG-1",
+    "periode": "2023 - 2027",
+    "telepon": "085103777316",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 8,
+    "ketua": "BUDI SOENJOTO NJOO",
+    "alamat": "Darmo Harapan Regency Site RN 3",
+    "periode": "2023 - 2027",
+    "telepon": "0811315874",
+    "jenisKelamin": "L"
+  },
+  {
+    "lembaga": "RT",
+    "rw": 4,
+    "rt": 9,
+    "ketua": "ONG, HANDOKO SETIAWAN",
+    "alamat": "DARMO HARAPAN UTARA 5/EW31",
+    "periode": "2023 - 2027",
+    "telepon": "081330282855",
+    "jenisKelamin": "L"
+  }
+]
