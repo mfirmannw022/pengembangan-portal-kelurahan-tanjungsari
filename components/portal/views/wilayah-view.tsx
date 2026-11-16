@@ -5,6 +5,7 @@ import { Building2, Home, Mail, Sparkles, UserRound, Users } from 'lucide-react'
 import { KELURAHAN, WILAYAH } from '@/lib/kelurahan-data'
 import { ViewLayout } from './view-layout'
 import { LembagaDirectory } from './lembaga-directory'
+import { DataExport } from './data-export'
 
 const WilayahMap = dynamic(() => import('./wilayah-map'), {
   ssr: false,
@@ -86,6 +87,7 @@ export function WilayahView({ onAsk }: { onAsk: (text: string) => void }) {
       </section>
 
       <LembagaDirectory />
+      <DataExport />
 
       <button
         type="button"
