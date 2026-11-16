@@ -1,6 +1,3 @@
-import lembagaJson from './data/lembaga.json'
-import pegawaiJson from './data/pegawai.json'
-
 export const SOURCE_URL = 'https://pemerintahan.surabaya.go.id/kelurahan-tanjungsari'
 
 export const KELURAHAN = {
@@ -36,24 +33,22 @@ export type Lembaga = {
 
 export type Pegawai = { nama: string; jabatan: string; telepon: string }
 
-export const LEMBAGA = lembagaJson as Lembaga[]
-export const PEGAWAI = pegawaiJson as Pegawai[]
-
-const RT_LIST = LEMBAGA.filter((l) => l.lembaga === 'RT')
-const RW_LIST = LEMBAGA.filter((l) => l.lembaga === 'RW')
-
-export const WILAYAH = {
-  lurah: PEGAWAI.find((p) => p.jabatan === 'Lurah')?.nama ?? 'SRI HERLIYATI, SE',
-  kodePos: '60187',
-  jumlahRW: RW_LIST.length,
-  jumlahRT: RT_LIST.length,
-  ketuaRTLaki: RT_LIST.filter((r) => r.jenisKelamin === 'L').length,
-  ketuaRTPerempuan: RT_LIST.filter((r) => r.jenisKelamin === 'P').length,
-  jumlahPenduduk: 11983,
-  tahunData: 2026,
-  daftarRW: RW_LIST.map((r) => `RW ${String(r.rw).padStart(2, '0')}`),
-  rtPerRW: RW_LIST.map((r) => ({ rw: r.rw, jumlahRT: RT_LIST.filter((x) => x.rw === r.rw).length })),
-  sumber: 'Portal resmi Kelurahan Tanjungsari (pemerintahan.surabaya.go.id), periode pengurus 2023–2027',
+export const createWilayahData = (lembaga: Lembaga[], pegawai: Pegawai[]) => {
+  const rt = lembaga.filter((row) => row.lembaga === 'RT')
+  const rw = lembaga.filter((row) => row.lembaga === 'RW')
+  return {
+    lurah: pegawai.find((row) => row.jabatan === 'Lurah')?.nama ?? 'Belum tersedia',
+    kodePos: '60187',
+    jumlahRW: rw.length,
+    jumlahRT: rt.length,
+    ketuaRTLaki: rt.filter((row) => row.jenisKelamin === 'L').length,
+    ketuaRTPerempuan: rt.filter((row) => row.jenisKelamin === 'P').length,
+    jumlahPenduduk: 11983,
+    tahunData: 2026,
+    daftarRW: rw.map((row) => `RW ${String(row.rw).padStart(2, '0')}`),
+    rtPerRW: rw.map((row) => ({ rw: row.rw, jumlahRT: rt.filter((entry) => entry.rw === row.rw).length })),
+    sumber: 'Portal resmi Kelurahan Tanjungsari (pemerintahan.surabaya.go.id), periode pengurus 2023–2027',
+  }
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, '0')
@@ -386,12 +381,11 @@ export const SUGGESTIONS = [
   { label: 'Jumlah RT & RW', prompt: 'Ada berapa RT dan RW di Kelurahan Tanjungsari?' },
 ]
 
-export function findLembaga(rw?: number, rt?: number) {
-  return LEMBAGA.filter((l) => (rw === undefined || l.rw === rw) && (rt === undefined || l.rt === rt))
-}
-
-export function buildKnowledgeBase(extraNews: Announcement[] = []) {
-  const services = SERVICES.map(
+export function buildKnowledgeBase(
+  data: { lembaga: Lembaga[]; pegawai: Pegawai[]; layanan: Service[]; pengumuman: Announcement[] },
+) {
+  const wilayah = createWilayahData(data.lembaga, data.pegawai)
+  const services = data.layanan.map(
     (s) =>
       `### ${s.title} (${s.category})\nSyarat:\n${s.requirements.map((r) => `- ${r}`).join('\n')}\nAlur:\n${s.steps
         .map((r, i) => `${i + 1}. ${r}`)
@@ -402,9 +396,9 @@ export function buildKnowledgeBase(extraNews: Announcement[] = []) {
       }${s.sourceUrl ? `\nSumber resmi: ${s.sourceUrl}` : ''}`,
   ).join('\n\n')
 
-  const news = [...extraNews, ...ANNOUNCEMENTS].map((a) => `- ${a.date} [${a.tag}] ${a.title}: ${a.body}`).join('\n')
-  const pegawai = PEGAWAI.map((p) => `- ${p.nama} — ${p.jabatan} — ${p.telepon}`).join('\n')
-  const lembaga = LEMBAGA.map((l) =>
+  const news = data.pengumuman.map((a) => `- ${a.date} [${a.tag}] ${a.title}: ${a.body}`).join('\n')
+  const pegawai = data.pegawai.map((p) => `- ${p.nama} — ${p.jabatan} — ${p.telepon}`).join('\n')
+  const lembaga = data.lembaga.map((l) =>
     l.lembaga === 'LPMK'
       ? `- Ketua LPMK: ${l.ketua}, alamat ${l.alamat}, telp ${l.telepon}`
       : l.lembaga === 'RW'
@@ -423,10 +417,10 @@ Layanan Adminduk online: Klampid New Generation. Surat keterangan/pernyataan onl
 Pengaduan Media Center Surabaya: aplikasi WargaKu, mediacenter.surabaya.go.id, WA 081230257000. Darurat: 112.
 
 ## Data Wilayah (periode 2023–2027)
-Lurah: ${WILAYAH.lurah}
-Jumlah RW: ${WILAYAH.jumlahRW}; Jumlah RT: ${WILAYAH.jumlahRT} (ketua RT laki-laki ${WILAYAH.ketuaRTLaki}, perempuan ${WILAYAH.ketuaRTPerempuan}); LPMK: 1
-RT per RW: ${WILAYAH.rtPerRW.map((r) => `RW ${pad2(r.rw)} = ${r.jumlahRT} RT`).join(', ')}
-Jumlah penduduk: ${WILAYAH.jumlahPenduduk.toLocaleString('id-ID')} jiwa
+Lurah: ${wilayah.lurah}
+Jumlah RW: ${wilayah.jumlahRW}; Jumlah RT: ${wilayah.jumlahRT} (ketua RT laki-laki ${wilayah.ketuaRTLaki}, perempuan ${wilayah.ketuaRTPerempuan}); LPMK: 1
+RT per RW: ${wilayah.rtPerRW.map((r) => `RW ${pad2(r.rw)} = ${r.jumlahRT} RT`).join(', ')}
+Jumlah penduduk: ${wilayah.jumlahPenduduk.toLocaleString('id-ID')} jiwa
 
 ## Perangkat Kelurahan
 ${pegawai}

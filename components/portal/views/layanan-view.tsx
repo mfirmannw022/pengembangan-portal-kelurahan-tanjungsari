@@ -3,17 +3,17 @@
 import { useState } from 'react'
 import { ChevronDown, Search, Sparkles, Clock, Wallet, FileDown, ExternalLink } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { SERVICES, TEMPLATE_TITLES, templateUrl, type ServiceCategory } from '@/lib/kelurahan-data'
+import { TEMPLATE_TITLES, templateUrl, type Service, type ServiceCategory } from '@/lib/kelurahan-data'
 import { ViewLayout } from './view-layout'
 
 const CATEGORIES: ('Semua' | ServiceCategory)[] = ['Semua', 'Kependudukan', 'Surat Keterangan', 'Surat Pernyataan', 'Kesejahteraan', 'Usaha']
 
-export function LayananView({ onAsk }: { onAsk: (text: string) => void }) {
+export function LayananView({ onAsk, services }: { onAsk: (text: string) => void; services: Service[] }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Semua')
-  const [openId, setOpenId] = useState<string | null>(SERVICES[0].id)
+  const [openId, setOpenId] = useState<string | null>(services[0]?.id ?? null)
 
-  const filtered = SERVICES.filter(
+  const filtered = services.filter(
     (s) =>
       (category === 'Semua' || s.category === category) &&
       `${s.title} ${s.summary}`.toLowerCase().includes(query.toLowerCase()),

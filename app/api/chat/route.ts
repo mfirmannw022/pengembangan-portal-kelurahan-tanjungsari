@@ -8,6 +8,7 @@ import {
   type UIMessageStreamWriter,
 } from 'ai'
 import { buildKnowledgeBase } from '@/lib/kelurahan-data'
+import { getPortalContent } from '@/lib/db/portal-data'
 import { localAnswer } from '@/lib/local-answer'
 
 export const maxDuration = 30
@@ -38,6 +39,7 @@ async function writeLocal(writer: UIMessageStreamWriter, text: string) {
 export async function POST(req: Request) {
   const { messages, language = 'id' }: { messages: UIMessage[]; language?: Lang } = await req.json()
   const lang: Lang = language in LANGUAGE_HINT ? language : 'id'
+  const portalContent = await getPortalContent()
 
   const stream = createUIMessageStream({
     execute: async ({ writer }) => {
@@ -59,7 +61,7 @@ Aturan:
 - ${LANGUAGE_HINT[lang]}
 
 BASIS PENGETAHUAN:
-${buildKnowledgeBase()}`,
+${buildKnowledgeBase(portalContent)}`,
           messages: await convertToModelMessages(messages),
           maxRetries: 0,
         })
@@ -85,7 +87,7 @@ ${buildKnowledgeBase()}`,
         }
       }
 
-      await writeLocal(writer, localAnswer(lastUserText(messages), lang))
+      await writeLocal(writer, localAnswer(lastUserText(messages), lang, portalContent))
     },
   })
 

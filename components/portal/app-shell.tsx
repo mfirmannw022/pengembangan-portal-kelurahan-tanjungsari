@@ -12,9 +12,10 @@ import { PengumumanView } from './views/pengumuman-view'
 import { PengaduanView } from './views/pengaduan-view'
 import { KontakView } from './views/kontak-view'
 import { WilayahView } from './views/wilayah-view'
+import type { PortalContent } from '@/lib/db/portal-data'
 import type { Language, View } from './types'
 
-export function AppShell() {
+export function AppShell({ portalContent }: { portalContent: PortalContent }) {
   const [view, setView] = useState<View>('chat')
   const [language, setLanguage] = useState<Language>('id')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -79,11 +80,11 @@ export function AppShell() {
 
         <main className="flex min-h-0 flex-1 flex-col">
           {view === 'chat' && <ChatView chat={chat} onAsk={ask} language={language} onLanguageChange={setLanguage} onNavigate={navigate} />}
-          {view === 'layanan' && <LayananView onAsk={ask} />}
-          {view === 'pengumuman' && <PengumumanView onAsk={ask} />}
+          {view === 'layanan' && <LayananView onAsk={ask} services={portalContent.layanan} />}
+          {view === 'pengumuman' && <PengumumanView onAsk={ask} announcements={portalContent.pengumuman} />}
           {view === 'pengaduan' && <PengaduanView onAsk={ask} />}
           {view === 'kontak' && <KontakView onAsk={ask} />}
-          {view === 'wilayah' && <WilayahView onAsk={ask} />}
+          {view === 'wilayah' && <WilayahView onAsk={ask} portalContent={portalContent} />}
         </main>
       </div>
     </div>

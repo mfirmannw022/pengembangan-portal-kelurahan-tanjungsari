@@ -1,9 +1,7 @@
 'use client'
 
 import { Download, FileJson2, Users, BriefcaseBusiness, FileText } from 'lucide-react'
-import lembaga from '@/lib/data/lembaga.json'
-import pegawai from '@/lib/data/pegawai.json'
-import { SERVICES } from '@/lib/kelurahan-data'
+import type { PortalContent } from '@/lib/db/portal-data'
 
 type ExportRow = Record<string, string | number | boolean | null | undefined>
 
@@ -34,62 +32,64 @@ function downloadCsv(filename: string, rows: ExportRow[]) {
   downloadFile(filename, `\uFEFF${csv}`, 'text/csv')
 }
 
-const exports = [
-  {
-    label: 'Data RT & RW',
-    description: `${lembaga.filter((row) => row.lembaga !== 'LPMK').length} pengurus RT/RW beserta kontak`,
-    icon: Users,
-    onClick: () => downloadCsv('data-rt-rw-tanjungsari.csv', lembaga as ExportRow[]),
-  },
-  {
-    label: 'Data perangkat kelurahan',
-    description: `${pegawai.length} data perangkat dan petugas`,
-    icon: BriefcaseBusiness,
-    onClick: () => downloadCsv('perangkat-kelurahan-tanjungsari.csv', pegawai as ExportRow[]),
-  },
-  {
-    label: 'Data layanan',
-    description: `${SERVICES.length} jenis layanan dan persyaratannya`,
-    icon: FileText,
-    onClick: () =>
-      downloadCsv(
-        'layanan-kelurahan-tanjungsari.csv',
-        SERVICES.map((service) => ({
-          id: service.id,
-          nama: service.title,
-          kategori: service.category,
-          persyaratan: service.requirements.join(' | '),
-          langkah: service.steps.join(' | '),
-          estimasi: service.duration,
-          biaya: service.fee,
-          sumber: service.sourceUrl ?? '',
-        })),
-      ),
-  },
-  {
-    label: 'Semua data (JSON)',
-    description: 'Satu berkas untuk digunakan kembali di aplikasi lain',
-    icon: FileJson2,
-    onClick: () =>
-      downloadFile(
-        'data-kelurahan-tanjungsari.json',
-        JSON.stringify(
-          {
-            namaKelurahan: 'Tanjungsari',
-            dieksporPada: new Date().toISOString(),
-            rtRw: lembaga,
-            perangkatKelurahan: pegawai,
-            layanan: SERVICES,
-          },
-          null,
-          2,
+export function DataExport({ portalContent }: { portalContent: PortalContent }) {
+  const { lembaga, pegawai, layanan, pengumuman } = portalContent
+  const exports = [
+    {
+      label: 'Data RT & RW',
+      description: `${lembaga.filter((row) => row.lembaga !== 'LPMK').length} pengurus RT/RW beserta kontak`,
+      icon: Users,
+      onClick: () => downloadCsv('data-rt-rw-tanjungsari.csv', lembaga as unknown as ExportRow[]),
+    },
+    {
+      label: 'Data perangkat kelurahan',
+      description: `${pegawai.length} data perangkat dan petugas`,
+      icon: BriefcaseBusiness,
+      onClick: () => downloadCsv('perangkat-kelurahan-tanjungsari.csv', pegawai as unknown as ExportRow[]),
+    },
+    {
+      label: 'Data layanan',
+      description: `${layanan.length} jenis layanan dan persyaratannya`,
+      icon: FileText,
+      onClick: () =>
+        downloadCsv(
+          'layanan-kelurahan-tanjungsari.csv',
+          layanan.map((service) => ({
+            id: service.id,
+            nama: service.title,
+            kategori: service.category,
+            persyaratan: service.requirements.join(' | '),
+            langkah: service.steps.join(' | '),
+            estimasi: service.duration,
+            biaya: service.fee,
+            sumber: service.sourceUrl ?? '',
+          })),
         ),
-        'application/json',
-      ),
-  },
-]
+    },
+    {
+      label: 'Semua data (JSON)',
+      description: 'Satu berkas untuk digunakan kembali di aplikasi lain',
+      icon: FileJson2,
+      onClick: () =>
+        downloadFile(
+          'data-kelurahan-tanjungsari.json',
+          JSON.stringify(
+            {
+              namaKelurahan: 'Tanjungsari',
+              dieksporPada: new Date().toISOString(),
+              rtRw: lembaga,
+              perangkatKelurahan: pegawai,
+              layanan,
+              pengumuman,
+            },
+            null,
+            2,
+          ),
+          'application/json',
+        ),
+    },
+  ]
 
-export function DataExport() {
   return (
     <section aria-labelledby="ekspor-heading" className="mt-6 rounded-2xl border border-border bg-card p-5">
       <div className="flex items-start gap-3">
@@ -123,8 +123,7 @@ export function DataExport() {
         ))}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Data pengurus dan layanan bersumber dari portal resmi Kelurahan Tanjungsari. Berkas berisi nomor kontak yang
-        dipublikasikan untuk pelayanan warga; gunakan secara bertanggung jawab.
+        Data RT/RW dan perangkat berisi nomor kontak yang dipublikasikan di portal kelurahan; gunakan secara bertanggung jawab.
       </p>
     </section>
   )
