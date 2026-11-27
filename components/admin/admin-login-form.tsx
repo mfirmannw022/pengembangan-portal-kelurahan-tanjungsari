@@ -1,0 +1,76 @@
+'use client'
+
+import { useState, type FormEvent } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { authClient } from '@/lib/auth-client'
+
+export function AdminLoginForm() {
+  const router = useRouter()
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    setError('')
+    setPending(true)
+
+    const result = await authClient.signIn.email({
+      email: String(formData.get('email') ?? '').trim(),
+      password: String(formData.get('password') ?? ''),
+      callbackURL: '/admin',
+    })
+
+    setPending(false)
+    if (result.error) {
+      setError('Email atau kata sandi tidak sesuai, atau akun tidak memiliki akses admin.')
+      return
+    }
+
+    router.replace('/admin')
+    router.refresh()
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <label className="block space-y-2 text-sm font-medium" htmlFor="admin-email">
+        Email admin
+        <input
+          id="admin-email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          maxLength={254}
+          className="h-12 w-full rounded-xl border border-border bg-background px-4 font-normal outline-none transition focus-visible:ring-2 focus-visible:ring-primary/40"
+        />
+      </label>
+      <label className="block space-y-2 text-sm font-medium" htmlFor="admin-password">
+        Kata sandi
+        <input
+          id="admin-password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          minLength={14}
+          maxLength={128}
+          className="h-12 w-full rounded-xl border border-border bg-background px-4 font-normal outline-none transition focus-visible:ring-2 focus-visible:ring-primary/40"
+        />
+      </label>
+      {error && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
+      <button
+        type="submit"
+        disabled={pending}
+        className="h-12 w-full rounded-xl bg-primary px-4 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {pending ? 'Memeriksa akses…' : 'Masuk ke dashboard'}
+      </button>
+      <p className="text-center text-xs text-muted-foreground">
+        Halaman khusus petugas Kelurahan Tanjungsari.{' '}
+        <Link href="/" className="font-medium text-primary underline-offset-4 hover:underline">Kembali ke portal warga</Link>
+      </p>
+    </form>
+  )
+}

@@ -1,8 +1,8 @@
 import 'server-only'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq } from 'drizzle-orm'
 import type { Announcement, Lembaga, Pegawai, Service } from '@/lib/kelurahan-data'
 import { db } from './index'
-import { portalData } from './schema'
+import { portalActivities, portalData } from './schema'
 
 export type PortalContent = {
   lembaga: Lembaga[]
@@ -12,7 +12,10 @@ export type PortalContent = {
 }
 
 export async function getPortalContent(): Promise<PortalContent> {
-  const rows = await db.select().from(portalData).orderBy(asc(portalData.recordKey))
+  const [rows, activityRows] = await Promise.all([
+    db.select().from(portalData).orderBy(asc(portalData.recordKey)),
+    db.select().from(portalActivities).where(eq(portalActivities.status, 'published')).orderBy(desc(portalActivities.publishedAt)),
+  ])
   const byCategory = new Map<string, unknown[]>()
   for (const row of rows) {
     const bucket = byCategory.get(row.category) ?? []
@@ -20,11 +23,19 @@ export async function getPortalContent(): Promise<PortalContent> {
     byCategory.set(row.category, bucket)
   }
 
+  const publishedActivities: Announcement[] = activityRows.map((activity) => ({
+    id: activity.id,
+    title: activity.title,
+    date: activity.eventDate ?? activity.publishedAt?.toISOString().slice(0, 10) ?? activity.createdAt.toISOString().slice(0, 10),
+    tag: activity.category,
+    body: activity.body,
+  }))
+
   return {
     lembaga: (byCategory.get('lembaga') ?? []) as Lembaga[],
     pegawai: (byCategory.get('pegawai') ?? []) as Pegawai[],
     layanan: (byCategory.get('layanan') ?? []) as Service[],
-    pengumuman: (byCategory.get('pengumuman') ?? []) as Announcement[],
+    pengumuman: [...((byCategory.get('pengumuman') ?? []) as Announcement[]), ...publishedActivities],
   }
 }
 

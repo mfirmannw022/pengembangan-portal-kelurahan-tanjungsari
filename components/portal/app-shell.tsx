@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useChat } from '@ai-sdk/react'
-import { Menu, SquarePen } from 'lucide-react'
+import { Menu, ShieldCheck, SquarePen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Sidebar } from './sidebar'
@@ -20,6 +21,12 @@ export function AppShell({ portalContent }: { portalContent: PortalContent }) {
   const [language, setLanguage] = useState<Language>('id')
   const [mobileOpen, setMobileOpen] = useState(false)
   const chat = useChat()
+
+  useEffect(() => {
+    const page = view === 'chat' ? 'asisten' : view
+    const payload = new Blob([JSON.stringify({ page })], { type: 'application/json' })
+    navigator.sendBeacon('/api/analytics/visit', payload)
+  }, [view])
 
   const ask = (text: string) => {
     if (!text.trim() || chat.status === 'streaming' || chat.status === 'submitted') return
@@ -73,13 +80,23 @@ export function AppShell({ portalContent }: { portalContent: PortalContent }) {
             <Menu className="size-5" />
           </Button>
           <span className="text-sm font-semibold">Asisten Tanjungsari</span>
-          <Button variant="ghost" size="icon" onClick={newChat} aria-label="Percakapan baru">
-            <SquarePen className="size-5" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Link href="/admin/login" aria-label="Login admin" className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-primary">
+              <ShieldCheck className="size-4" />
+            </Link>
+            <Button variant="ghost" size="icon" onClick={newChat} aria-label="Percakapan baru">
+              <SquarePen className="size-5" />
+            </Button>
+          </div>
+        </header>
+        <header className="hidden h-12 shrink-0 items-center justify-end px-6 md:flex">
+          <Link href="/admin/login" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-primary">
+            <ShieldCheck className="size-3.5" aria-hidden="true" /> Login Admin
+          </Link>
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col">
-          {view === 'chat' && <ChatView chat={chat} onAsk={ask} language={language} onLanguageChange={setLanguage} onNavigate={navigate} />}
+          {view === 'chat' && <ChatView chat={chat} onAsk={ask} language={language} onLanguageChange={setLanguage} onNavigate={navigate} announcements={portalContent.pengumuman} />}
           {view === 'layanan' && <LayananView onAsk={ask} services={portalContent.layanan} />}
           {view === 'pengumuman' && <PengumumanView onAsk={ask} announcements={portalContent.pengumuman} />}
           {view === 'pengaduan' && <PengaduanView onAsk={ask} />}

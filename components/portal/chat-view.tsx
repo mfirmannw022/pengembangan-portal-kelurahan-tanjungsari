@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 import type { UseChatHelpers } from '@ai-sdk/react'
 import type { UIMessage } from 'ai'
-import { FileText, Map, MessageCircleWarning, MapPin, RotateCcw } from 'lucide-react'
-import { SUGGESTIONS } from '@/lib/kelurahan-data'
+import { CalendarDays, FileText, Map, MessageCircleWarning, MapPin, RotateCcw } from 'lucide-react'
+import { SUGGESTIONS, type Announcement } from '@/lib/kelurahan-data'
 import { PromptInput } from './prompt-input'
 import { AssistantAvatar, ChatMessage } from './chat-message'
 import type { Language, View } from './types'
@@ -15,6 +15,7 @@ type ChatViewProps = {
   language: Language
   onLanguageChange: (language: Language) => void
   onNavigate: (view: View) => void
+  announcements: Announcement[]
 }
 
 const FEATURES: { view: View; title: string; desc: string; icon: typeof FileText }[] = [
@@ -24,7 +25,7 @@ const FEATURES: { view: View; title: string; desc: string; icon: typeof FileText
   { view: 'kontak', title: 'Kontak & Lokasi', desc: 'Alamat dan jam layanan', icon: MapPin },
 ]
 
-export function ChatView({ chat, onAsk, language, onLanguageChange, onNavigate }: ChatViewProps) {
+export function ChatView({ chat, onAsk, language, onLanguageChange, onNavigate, announcements }: ChatViewProps) {
   const { messages, status, stop, error, regenerate } = chat
   const busy = status === 'submitted' || status === 'streaming'
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -90,6 +91,34 @@ export function ChatView({ chat, onAsk, language, onLanguageChange, onNavigate }
               </button>
             ))}
           </div>
+
+          <section aria-labelledby="kegiatan-terbaru" className="mt-8 rounded-2xl border border-border bg-card p-5">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 id="kegiatan-terbaru" className="font-semibold">Info & kegiatan terbaru</h2>
+                <p className="text-sm text-muted-foreground">Pembaruan resmi dari Kelurahan Tanjungsari</p>
+              </div>
+              <button type="button" onClick={() => onNavigate('pengumuman')} className="shrink-0 text-sm font-medium text-primary hover:underline">Semua info</button>
+            </div>
+            <ul className="divide-y divide-border">
+              {[...announcements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((item) => (
+                <li key={item.id} className="py-3 first:pt-0 last:pb-0">
+                  <article>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">{item.tag}</span>
+                      <time dateTime={item.date} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <CalendarDays className="size-3" aria-hidden="true" />
+                        {new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(item.date))}
+                      </time>
+                    </div>
+                    <h3 className="mt-1.5 text-sm font-medium">{item.title}</h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.body}</p>
+                  </article>
+                </li>
+              ))}
+              {announcements.length === 0 && <li className="py-3 text-sm text-muted-foreground">Belum ada pengumuman terbaru.</li>}
+            </ul>
+          </section>
         </div>
         <Disclaimer />
       </div>
