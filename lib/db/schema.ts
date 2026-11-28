@@ -1,6 +1,8 @@
+import { sql } from 'drizzle-orm'
 import {
   bigint,
   boolean,
+  check,
   date,
   integer,
   jsonb,
@@ -20,7 +22,7 @@ export const user = pgTable('user', {
   active: boolean('active').notNull().default(true),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
-})
+}, (table) => [check('user_role_check', sql`${table.role} in ('ADMIN', 'SUPER_ADMIN')`)])
 
 export const session = pgTable('session', {
   id: text('id').primaryKey(),

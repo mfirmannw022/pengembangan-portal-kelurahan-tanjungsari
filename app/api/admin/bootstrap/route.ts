@@ -1,10 +1,10 @@
-import { timingSafeEqual } from 'node:crypto'
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { hashPassword } from 'better-auth/crypto'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { account, user } from '@/lib/db/schema'
+import { account, rateLimit, user } from '@/lib/db/schema'
 import { getTrustedOrigins } from '@/lib/trusted-origins'
 
 const setupSchema = z.object({
@@ -18,6 +18,23 @@ function tokenMatches(candidate: string, expected: string) {
   const candidateBuffer = Buffer.from(candidate.trim())
   const expectedBuffer = Buffer.from(expected.trim())
   return candidateBuffer.length === expectedBuffer.length && timingSafeEqual(candidateBuffer, expectedBuffer)
+}
+
+async function allowBootstrapAttempt(request: Request, secret: string) {
+  const address = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const key = `bootstrap:${createHmac('sha256', secret).update(address).digest('hex')}`
+  const now = Date.now()
+  const [attempt] = await db.insert(rateLimit)
+    .values({ id: randomUUID(), key, count: 1, lastRequest: now })
+    .onConflictDoUpdate({
+      target: rateLimit.key,
+      set: {
+        count: sql`case when ${rateLimit.lastRequest} < ${now - 60_000} then 1 else ${rateLimit.count} + 1 end`,
+        lastRequest: now,
+      },
+    })
+    .returning({ count: rateLimit.count })
+  return Number(attempt?.count ?? 1) <= 5
 }
 
 export async function POST(request: Request) {
@@ -46,6 +63,15 @@ export async function POST(request: Request) {
       { error: 'Konfigurasi token setup belum aman. Periksa kedua variabel rahasia proyek.' },
       { status: 503 },
     )
+  }
+
+  try {
+    if (!(await allowBootstrapAttempt(request, authSecret))) {
+      return NextResponse.json({ error: 'Terlalu banyak percobaan penyiapan. Tunggu satu menit sebelum mencoba lagi.' }, { status: 429 })
+    }
+  } catch (error) {
+    console.error('[admin-bootstrap] Bootstrap rate limit storage failed:', error)
+    return NextResponse.json({ error: 'Penyimpanan sementara tidak tersedia. Coba kembali.' }, { status: 503 })
   }
 
   const body = await request.json().catch(() => null)
