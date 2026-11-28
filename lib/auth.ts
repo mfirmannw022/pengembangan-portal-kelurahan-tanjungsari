@@ -1,5 +1,8 @@
-import { betterAuth } from 'better-auth'
-import { pool } from '@/lib/db'
+import { APIError, betterAuth } from 'better-auth'
+import { eq } from 'drizzle-orm'
+import { db, pool } from '@/lib/db'
+import { user } from '@/lib/db/schema'
+import { getTrustedOrigins } from '@/lib/trusted-origins'
 
 const baseURL =
   process.env.BETTER_AUTH_URL ??
@@ -24,8 +27,30 @@ export const auth = betterAuth({
       role: {
         type: 'string',
         required: false,
-        defaultValue: 'warga',
+        defaultValue: 'ADMIN',
         input: false,
+      },
+      active: {
+        type: 'boolean',
+        required: false,
+        defaultValue: true,
+        input: false,
+      },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (newSession) => {
+          const [accountState] = await db
+            .select({ role: user.role, active: user.active })
+            .from(user)
+            .where(eq(user.id, newSession.userId))
+            .limit(1)
+          if (!accountState?.active || !['ADMIN', 'SUPER_ADMIN'].includes(accountState.role)) {
+            throw new APIError('FORBIDDEN', { message: 'Akun tidak aktif atau tidak memiliki role petugas.' })
+          }
+        },
       },
     },
   },
@@ -42,25 +67,7 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 12,
     updateAge: 60 * 60,
   },
-  trustedOrigins: [
-    ...(process.env.NODE_ENV === 'development'
-      ? [
-          'http://localhost:3000',
-          ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
-          ...(process.env.V0_DEV_APP_URL ? [process.env.V0_DEV_APP_URL] : []),
-          ...(process.env.V0_BUILD_URL ? [process.env.V0_BUILD_URL] : []),
-          ...(process.env.V0_SANDBOX_URL ? [process.env.V0_SANDBOX_URL] : []),
-        ]
-      : []),
-    ...(process.env.NODE_ENV === 'production'
-      ? [
-          ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-          ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
-            ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
-            : []),
-        ]
-      : []),
-  ],
+  trustedOrigins: getTrustedOrigins(),
   ...(process.env.NODE_ENV === 'development'
     ? {
         advanced: {

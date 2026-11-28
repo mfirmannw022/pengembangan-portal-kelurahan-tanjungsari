@@ -2,38 +2,61 @@ import { timingSafeEqual } from 'node:crypto'
 import { hashPassword } from 'better-auth/crypto'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { account, user } from '@/lib/db/schema'
-import { sql, eq } from 'drizzle-orm'
-import { isSameOriginRequest } from '@/lib/request-security'
+import { getTrustedOrigins } from '@/lib/trusted-origins'
 
 const setupSchema = z.object({
-  name: z.string().trim().min(2).max(80),
-  email: z.string().trim().email().max(254),
-  password: z.string().min(14).max(128),
-  token: z.string().min(32).max(512),
+  name: z.string().trim().min(2, 'Nama minimal 2 karakter.').max(80),
+  email: z.string().trim().email('Masukkan email yang valid.').max(254),
+  password: z.string().min(14, 'Kata sandi minimal 14 karakter.').max(128),
+  token: z.string().trim().min(32, 'Token penyiapan minimal 32 karakter.').max(512),
 })
 
 function tokenMatches(candidate: string, expected: string) {
-  const candidateBuffer = Buffer.from(candidate)
-  const expectedBuffer = Buffer.from(expected)
+  const candidateBuffer = Buffer.from(candidate.trim())
+  const expectedBuffer = Buffer.from(expected.trim())
   return candidateBuffer.length === expectedBuffer.length && timingSafeEqual(candidateBuffer, expectedBuffer)
 }
 
 export async function POST(request: Request) {
-  if (!isSameOriginRequest(request)) {
-    return NextResponse.json({ error: 'Permintaan tidak dapat diproses.' }, { status: 403 })
+  const origin = request.headers.get('origin')
+  let originAllowed = false
+  try {
+    originAllowed = !!origin && getTrustedOrigins().includes(new URL(origin).origin)
+  } catch {
+    originAllowed = false
+  }
+  if (!originAllowed) {
+    let originHost = 'missing'
+    try { originHost = origin ? new URL(origin).host : 'missing' } catch { originHost = 'invalid' }
+    console.warn('[admin-bootstrap] Rejected setup request from untrusted origin', { originHost })
+    return NextResponse.json(
+      { error: 'Domain halaman tidak cocok dengan preview ini. Buka ulang /admin/setup dari portal yang sama.' },
+      { status: 403 },
+    )
   }
 
-  const token = process.env.ADMIN_BOOTSTRAP_TOKEN
-  const authSecret = process.env.BETTER_AUTH_SECRET
-  if (!token || token.length < 32 || !authSecret || token === authSecret) {
-    return NextResponse.json({ error: 'Penyiapan admin belum tersedia.' }, { status: 503 })
+  const token = process.env.ADMIN_BOOTSTRAP_TOKEN?.trim() ?? ''
+  const authSecret = process.env.BETTER_AUTH_SECRET?.trim() ?? ''
+  if (token.length < 32 || authSecret.length < 32 || token === authSecret) {
+    console.error('[admin-bootstrap] Setup secrets are missing, too short, or reused')
+    return NextResponse.json(
+      { error: 'Konfigurasi token setup belum aman. Periksa kedua variabel rahasia proyek.' },
+      { status: 503 },
+    )
   }
 
-  const parsed = setupSchema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success || !tokenMatches(parsed.data.token, token)) {
-    return NextResponse.json({ error: 'Data atau token penyiapan tidak valid.' }, { status: 400 })
+  const body = await request.json().catch(() => null)
+  const parsed = setupSchema.safeParse(body)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    return NextResponse.json({ error: issue?.message ?? 'Periksa kembali nama, email, kata sandi, dan token.' }, { status: 400 })
+  }
+  if (!tokenMatches(parsed.data.token, token)) {
+    console.warn('[admin-bootstrap] Invalid one-time bootstrap token submitted')
+    return NextResponse.json({ error: 'Token penyiapan tidak cocok. Salin ulang nilainya dari Settings → Vars.' }, { status: 401 })
   }
 
   try {
@@ -42,17 +65,21 @@ export async function POST(request: Request) {
     const adminId = crypto.randomUUID()
     const now = new Date()
 
-    const created = await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(42981731)`)
-      const existing = await tx.select({ id: user.id }).from(user).where(eq(user.role, 'superadmin')).limit(1)
-      if (existing.length > 0) return false
+      const existingSuperAdmin = await tx.select({ id: user.id }).from(user).where(eq(user.role, 'SUPER_ADMIN')).limit(1)
+      if (existingSuperAdmin.length) return 'setup-complete' as const
+
+      const existingEmail = await tx.select({ id: user.id }).from(user).where(eq(user.email, email)).limit(1)
+      if (existingEmail.length) return 'email-exists' as const
 
       await tx.insert(user).values({
         id: adminId,
         name: parsed.data.name,
         email,
         emailVerified: true,
-        role: 'superadmin',
+        role: 'SUPER_ADMIN',
+        active: true,
         createdAt: now,
         updatedAt: now,
       })
@@ -65,16 +92,26 @@ export async function POST(request: Request) {
         createdAt: now,
         updatedAt: now,
       })
-      return true
+      return 'created' as const
     })
 
-    if (!created) {
-      return NextResponse.json({ error: 'Akun Super Admin sudah disiapkan.' }, { status: 409 })
+    if (result === 'setup-complete') {
+      return NextResponse.json({ error: 'Super Admin pertama sudah dibuat. Silakan masuk melalui halaman login.' }, { status: 409 })
+    }
+    if (result === 'email-exists') {
+      return NextResponse.json({ error: 'Email tersebut sudah dipakai akun lain. Gunakan email lain.' }, { status: 409 })
     }
 
-    return NextResponse.json({ ok: true }, { status: 201 })
+    return NextResponse.json({ ok: true, message: 'Super Admin berhasil dibuat. Silakan masuk.' }, { status: 201 })
   } catch (error) {
-    console.error('[admin-bootstrap] Super Admin setup failed:', error)
-    return NextResponse.json({ error: 'Penyiapan gagal. Periksa email atau coba kembali.' }, { status: 500 })
+    const databaseError = error as { code?: string; message?: string }
+    console.error('[admin-bootstrap] Neon account creation failed', {
+      code: databaseError.code ?? 'unknown',
+      message: databaseError.message ?? 'No database error message',
+    })
+    if (databaseError.code === '23505') {
+      return NextResponse.json({ error: 'Email sudah terdaftar. Gunakan alamat email lain.' }, { status: 409 })
+    }
+    return NextResponse.json({ error: 'Database tidak dapat menyimpan akun saat ini. Coba kembali; jika berlanjut, hubungi pengelola.' }, { status: 503 })
   }
 }

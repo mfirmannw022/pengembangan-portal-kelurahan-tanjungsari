@@ -1,5 +1,5 @@
 import 'server-only'
-import { and, asc, desc, eq } from 'drizzle-orm'
+import { asc, desc, eq, ne } from 'drizzle-orm'
 import type { Announcement, Lembaga, Pegawai, Service } from '@/lib/kelurahan-data'
 import { db } from './index'
 import { portalActivities, portalData } from './schema'
@@ -13,7 +13,7 @@ export type PortalContent = {
 
 export async function getPortalContent(): Promise<PortalContent> {
   const [rows, activityRows] = await Promise.all([
-    db.select().from(portalData).orderBy(asc(portalData.recordKey)),
+    db.select().from(portalData).where(ne(portalData.category, 'pengumuman')).orderBy(asc(portalData.recordKey)),
     db.select().from(portalActivities).where(eq(portalActivities.status, 'published')).orderBy(desc(portalActivities.publishedAt)),
   ])
   const byCategory = new Map<string, unknown[]>()
@@ -35,7 +35,7 @@ export async function getPortalContent(): Promise<PortalContent> {
     lembaga: (byCategory.get('lembaga') ?? []) as Lembaga[],
     pegawai: (byCategory.get('pegawai') ?? []) as Pegawai[],
     layanan: (byCategory.get('layanan') ?? []) as Service[],
-    pengumuman: [...((byCategory.get('pengumuman') ?? []) as Announcement[]), ...publishedActivities],
+    pengumuman: publishedActivities,
   }
 }
 

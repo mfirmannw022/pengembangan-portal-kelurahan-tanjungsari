@@ -1,13 +1,11 @@
+import { getTrustedOrigins } from '@/lib/trusted-origins'
+
 export function isSameOriginRequest(request: Request) {
   const origin = request.headers.get('origin')
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
-  const forwardedProtocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
-  const protocol = forwardedProtocol ? `${forwardedProtocol}:` : new URL(request.url).protocol
-  if (!origin || !host) return false
+  if (!origin) return false
 
   try {
-    const parsed = new URL(origin)
-    return parsed.host === host && parsed.protocol === protocol
+    return getTrustedOrigins().includes(new URL(origin).origin)
   } catch {
     return false
   }

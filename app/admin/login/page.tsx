@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Login Admin | Portal Tanjungsari' }
 
 export default async function AdminLoginPage() {
   const session = await auth.api.getSession({ headers: await headers() })
-  if (session?.user.role === 'admin' || session?.user.role === 'superadmin') redirect('/admin')
+  if ((session?.user.role === 'ADMIN' || session?.user.role === 'SUPER_ADMIN') && session.user.active !== false) redirect('/admin')
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/40 px-4 py-10">

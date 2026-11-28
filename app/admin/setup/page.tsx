@@ -11,15 +11,12 @@ export const metadata: Metadata = { title: 'Penyiapan Super Admin | Portal Tanju
 export const dynamic = 'force-dynamic'
 
 export default async function AdminSetupPage() {
-  const existing = await db.select({ id: user.id }).from(user).where(eq(user.role, 'superadmin')).limit(1)
+  const existing = await db.select({ id: user.id }).from(user).where(eq(user.role, 'SUPER_ADMIN')).limit(1)
   if (existing.length) redirect('/admin/login')
 
-  const bootstrapReady = Boolean(
-    process.env.ADMIN_BOOTSTRAP_TOKEN &&
-      process.env.ADMIN_BOOTSTRAP_TOKEN.length >= 32 &&
-      process.env.BETTER_AUTH_SECRET &&
-      process.env.ADMIN_BOOTSTRAP_TOKEN !== process.env.BETTER_AUTH_SECRET,
-  )
+  const bootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN?.trim() ?? ''
+  const authSecret = process.env.BETTER_AUTH_SECRET?.trim() ?? ''
+  const bootstrapReady = bootstrapToken.length >= 32 && authSecret.length >= 32 && bootstrapToken !== authSecret
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/40 px-4 py-10">
