@@ -7,10 +7,9 @@ export const metadata: Metadata = { title: 'Reset Kata Sandi Super Admin | Porta
 export const dynamic = 'force-dynamic'
 
 export default function AdminRecoveryPage() {
-  const recoveryToken = process.env.ADMIN_RECOVERY_TOKEN?.trim() ?? ''
-  const bootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN?.trim() ?? ''
+  const recoveryToken = process.env.ADMIN_BOOTSTRAP_TOKEN?.trim() ?? ''
   const authSecret = process.env.BETTER_AUTH_SECRET?.trim() ?? ''
-  const recoveryReady = recoveryToken.length >= 32 && authSecret.length >= 32 && recoveryToken !== authSecret && recoveryToken !== bootstrapToken
+  const recoveryReady = recoveryToken.length >= 32 && authSecret.length >= 32 && recoveryToken !== authSecret
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/40 px-4 py-10">
@@ -21,7 +20,7 @@ export default function AdminRecoveryPage() {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Reset kata sandi Super Admin</h1>
         {recoveryReady ? (
           <>
-            <p className="mt-2 mb-7 text-sm leading-relaxed text-muted-foreground">Gunakan token pemulihan privat. Token akan ditandai terpakai setelah satu reset berhasil dan semua sesi lama akan dicabut.</p>
+            <p className="mt-2 mb-7 text-sm leading-relaxed text-muted-foreground">Gunakan ADMIN_BOOTSTRAP_TOKEN yang tersimpan di Settings → Vars. Token hanya mengizinkan satu reset untuk akun ini; semua sesi lama akan dicabut.</p>
             <AdminRecoveryForm />
           </>
         ) : (

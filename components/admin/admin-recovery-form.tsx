@@ -59,7 +59,7 @@ export function AdminRecoveryForm() {
       <label className="block space-y-2 text-sm font-medium" htmlFor="recovery-token">
         Token pemulihan satu kali
         <input id="recovery-token" name="token" type="password" autoComplete="off" required minLength={32} maxLength={512} className="h-12 w-full rounded-xl border border-border bg-background px-4 font-normal outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
-        <span className="block text-xs font-normal text-muted-foreground">Masukkan ADMIN_RECOVERY_TOKEN dari Settings → Vars.</span>
+        <span className="block text-xs font-normal text-muted-foreground">Masukkan ADMIN_BOOTSTRAP_TOKEN yang Anda gunakan saat membuat Super Admin.</span>
       </label>
       {error && <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
       <button type="submit" disabled={pending} className="h-12 w-full rounded-xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">
