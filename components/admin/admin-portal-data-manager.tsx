@@ -102,8 +102,15 @@ export function AdminPortalDataManager({ initialLembaga, initialLayanan }: {
         setError(result.error ?? 'Data tidak dapat disimpan.')
         return
       }
+      const saved: PortalRecord = category === 'lembaga'
+        ? { category, recordKey, data: data as Lembaga }
+        : { category, recordKey, data: data as Service }
+      setRecords((current) => editing
+        ? current.map((row) => row.category === category && row.recordKey === recordKey ? saved : row)
+        : [saved, ...current])
+      setEditing(null)
+      setCreating(false)
       setMessage(editing ? 'Perubahan berhasil disimpan ke database.' : 'Data baru berhasil ditambahkan ke database.')
-      window.location.reload()
     } catch {
       setError('Tidak dapat terhubung ke database. Coba kembali.')
     } finally {
@@ -129,7 +136,7 @@ export function AdminPortalDataManager({ initialLembaga, initialLayanan }: {
         return
       }
       setRecords((current) => current.filter((item) => !(item.category === row.category && item.recordKey === row.recordKey)))
-      setMessage('Data dihapus dari database dan portal warga.')
+      setMessage('Data dihapus dari database. Perubahan terlihat pada pemuatan portal berikutnya.')
     } catch {
       setError('Tidak dapat terhubung ke database. Coba kembali.')
     } finally {

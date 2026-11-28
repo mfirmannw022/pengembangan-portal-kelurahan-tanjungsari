@@ -60,7 +60,6 @@ export function AdminActivityManager({ initialActivities }: { initialActivities:
       formElement.reset()
       setEditing(null)
       setMessage(payload.status === 'published' ? 'Informasi berhasil dipublikasikan.' : 'Draf berhasil disimpan.')
-      window.location.reload()
     } catch {
       setError('Tidak dapat terhubung. Coba kembali.')
     } finally {
@@ -84,7 +83,6 @@ export function AdminActivityManager({ initialActivities }: { initialActivities:
       }
       setActivities((current) => current.map((item) => item.id === activity.id ? { ...item, status, updatedAt: new Date() } : item))
       setMessage(`Status diperbarui: ${statusLabel[status]}.`)
-      window.location.reload()
     } catch {
       setError('Tidak dapat terhubung. Coba kembali.')
     } finally {

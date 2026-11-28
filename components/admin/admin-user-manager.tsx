@@ -34,9 +34,17 @@ export function AdminUserManager({ initialUsers, currentUserId }: { initialUsers
         setError(result.error ?? 'Akun tidak dapat dibuat.')
         return
       }
-      setMessage(`Akun ${values.get('role') === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'} berhasil dibuat. Sampaikan kredensial awal melalui saluran aman.`)
+      const newAccount: AdminAccount = {
+        id: result.id,
+        name: String(values.get('name')),
+        email: String(values.get('email')).trim().toLowerCase(),
+        role: values.get('role') === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN',
+        active: true,
+        createdAt: new Date(),
+      }
+      setUsers((current) => [newAccount, ...current])
+      setMessage(`Akun ${newAccount.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'} berhasil dibuat. Sampaikan kredensial awal melalui saluran aman.`)
       form.reset()
-      window.location.reload()
     } catch {
       setError('Tidak dapat terhubung. Coba kembali.')
     } finally {
