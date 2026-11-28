@@ -68,6 +68,9 @@ export function AdminLoginForm() {
         {pending ? 'Memeriksa akses…' : 'Masuk ke dashboard'}
       </button>
       <p className="text-center text-xs text-muted-foreground">
+        <Link href="/admin/recover" className="font-medium text-primary underline-offset-4 hover:underline">Lupa kata sandi Super Admin?</Link>
+      </p>
+      <p className="text-center text-xs text-muted-foreground">
         Halaman khusus petugas Kelurahan Tanjungsari.{' '}
         <Link href="/" className="font-medium text-primary underline-offset-4 hover:underline">Kembali ke portal warga</Link>
       </p>
