@@ -3,15 +3,16 @@
 import { useState } from 'react'
 import { Phone, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { LEMBAGA, PEGAWAI, WILAYAH, pad2 } from '@/lib/kelurahan-data'
+import { pad2, type Lembaga, type Pegawai } from '@/lib/kelurahan-data'
 
-const TABS = ['Semua', ...WILAYAH.rtPerRW.map((r) => r.rw)] as const
+type DirectoryData = { lembaga: Lembaga[]; pegawai: Pegawai[]; rtPerRW: { rw: number; jumlahRT: number }[]; sumber: string }
 
-export function LembagaDirectory() {
+export function LembagaDirectory({ data }: { data: DirectoryData }) {
+  const TABS = ['Semua', ...data.rtPerRW.map((r) => r.rw)] as const
   const [rw, setRw] = useState<(typeof TABS)[number]>('Semua')
   const [query, setQuery] = useState('')
 
-  const rows = LEMBAGA.filter(
+  const rows = data.lembaga.filter(
     (l) =>
       (rw === 'Semua' || l.rw === rw) &&
       `${l.ketua} ${l.alamat} rt ${pad2(l.rt)} rw ${pad2(l.rw)}`.toLowerCase().includes(query.toLowerCase()),
@@ -24,7 +25,7 @@ export function LembagaDirectory() {
           Perangkat kelurahan
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
-          {PEGAWAI.map((p) => (
+          {data.pegawai.map((p) => (
             <li key={p.nama} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{p.nama}</span>
@@ -45,7 +46,7 @@ export function LembagaDirectory() {
               Ketua LPMK, RW & RT
             </h2>
             <p className="text-sm text-muted-foreground">
-              {WILAYAH.rtPerRW.map((r) => `RW ${pad2(r.rw)}: ${r.jumlahRT} RT`).join(' · ')}
+              {data.rtPerRW.map((r) => `RW ${pad2(r.rw)}: ${r.jumlahRT} RT`).join(' · ')}
             </p>
           </div>
           <div className="relative w-full sm:w-64">
@@ -105,7 +106,7 @@ export function LembagaDirectory() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Sumber: {WILAYAH.sumber}.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Sumber: {data.sumber}.</p>
       </section>
     </>
   )

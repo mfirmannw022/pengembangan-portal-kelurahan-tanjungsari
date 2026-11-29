@@ -2,40 +2,44 @@
 
 import dynamic from 'next/dynamic'
 import { Building2, Home, Mail, Sparkles, UserRound, Users } from 'lucide-react'
-import { KELURAHAN, WILAYAH } from '@/lib/kelurahan-data'
+import { KELURAHAN, createWilayahData } from '@/lib/kelurahan-data'
+import type { PortalContent } from '@/lib/db/portal-data'
 import { ViewLayout } from './view-layout'
 import { LembagaDirectory } from './lembaga-directory'
+import { DataExport } from './data-export'
 
 const WilayahMap = dynamic(() => import('./wilayah-map'), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-muted" aria-hidden="true" />,
 })
 
-const STATS = [
-  { icon: Building2, label: 'Rukun Warga (RW)', value: WILAYAH.jumlahRW.toString(), note: WILAYAH.daftarRW.join(' · ') },
+const getStats = (wilayah: ReturnType<typeof createWilayahData>) => [
+  { icon: Building2, label: 'Rukun Warga (RW)', value: wilayah.jumlahRW.toString(), note: wilayah.daftarRW.join(' · ') },
   {
     icon: Home,
     label: 'Rukun Tetangga (RT)',
-    value: WILAYAH.jumlahRT.toString(),
-    note: `${WILAYAH.ketuaRTLaki} ketua laki-laki · ${WILAYAH.ketuaRTPerempuan} perempuan`,
+    value: wilayah.jumlahRT.toString(),
+    note: `${wilayah.ketuaRTLaki} ketua laki-laki · ${wilayah.ketuaRTPerempuan} perempuan`,
   },
   {
     icon: Users,
     label: 'Jumlah penduduk',
-    value: WILAYAH.jumlahPenduduk.toLocaleString('id-ID'),
-    note: `jiwa · data ${WILAYAH.tahunData}`,
+    value: wilayah.jumlahPenduduk.toLocaleString('id-ID'),
+    note: `jiwa · data ${wilayah.tahunData}`,
   },
-  { icon: Mail, label: 'Kode pos', value: WILAYAH.kodePos, note: 'Sukomanunggal, Surabaya' },
+  { icon: Mail, label: 'Kode pos', value: wilayah.kodePos, note: 'Sukomanunggal, Surabaya' },
 ]
 
-export function WilayahView({ onAsk }: { onAsk: (text: string) => void }) {
+export function WilayahView({ onAsk, portalContent }: { onAsk: (text: string) => void; portalContent: PortalContent }) {
+  const wilayah = createWilayahData(portalContent.lembaga, portalContent.pegawai)
+  const stats = getStats(wilayah)
   return (
     <ViewLayout
       title="Data & Peta Wilayah"
       description={`Profil administratif ${KELURAHAN.nama}, ${KELURAHAN.kecamatan}, ${KELURAHAN.kota}.`}
     >
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {STATS.map((s) => (
+        {stats.map((s) => (
           <li key={s.label} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
             <span className="flex size-9 items-center justify-center rounded-full bg-accent text-accent-foreground">
               <s.icon className="size-4" aria-hidden="true" />
@@ -55,7 +59,7 @@ export function WilayahView({ onAsk }: { onAsk: (text: string) => void }) {
         </span>
         <span>
           <span className="block text-xs text-muted-foreground">Lurah Tanjungsari</span>
-          <span className="block text-sm font-medium">{WILAYAH.lurah}</span>
+          <span className="block text-sm font-medium">{wilayah.lurah}</span>
         </span>
       </div>
 
@@ -85,7 +89,8 @@ export function WilayahView({ onAsk }: { onAsk: (text: string) => void }) {
         </p>
       </section>
 
-      <LembagaDirectory />
+      <LembagaDirectory data={{ ...wilayah, ...portalContent }} />
+      <DataExport portalContent={portalContent} />
 
       <button
         type="button"

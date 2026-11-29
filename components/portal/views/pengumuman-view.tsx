@@ -1,11 +1,11 @@
 import { CalendarDays } from 'lucide-react'
-import { ANNOUNCEMENTS } from '@/lib/kelurahan-data'
+import type { Announcement } from '@/lib/kelurahan-data'
 import { ViewLayout } from './view-layout'
 
 const dateFormat = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-export function PengumumanView({ onAsk }: { onAsk: (text: string) => void }) {
-  const sorted = [...ANNOUNCEMENTS].sort((a, b) => b.date.localeCompare(a.date))
+export function PengumumanView({ onAsk, announcements }: { onAsk: (text: string) => void; announcements: Announcement[] }) {
+  const sorted = [...announcements].sort((a, b) => b.date.localeCompare(a.date))
 
   return (
     <ViewLayout title="Pengumuman" description="Informasi kegiatan, layanan, dan imbauan terbaru untuk warga Kelurahan Tanjungsari.">
