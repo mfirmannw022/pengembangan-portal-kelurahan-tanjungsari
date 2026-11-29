@@ -44,11 +44,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Domain halaman tidak cocok. Buka pemulihan dari halaman login portal.' }, { status: 403 })
   }
 
-  const recoveryToken = process.env.ADMIN_BOOTSTRAP_TOKEN?.trim() ?? ''
+  const recoveryToken = process.env.ADMIN_RECOVERY_TOKEN?.trim() ?? ''
+  const bootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN?.trim() ?? ''
   const authSecret = process.env.BETTER_AUTH_SECRET?.trim() ?? ''
-  if (recoveryToken.length < 32 || authSecret.length < 32 || recoveryToken === authSecret) {
-    console.error('[admin-recovery] Bootstrap recovery secret is missing, too short, or reused')
-    return NextResponse.json({ error: 'Token setup tidak valid untuk pemulihan. Periksa ADMIN_BOOTSTRAP_TOKEN di Settings → Vars.' }, { status: 503 })
+  if (recoveryToken.length < 32 || authSecret.length < 32 || recoveryToken === authSecret || recoveryToken === bootstrapToken) {
+    console.error('[admin-recovery] Recovery secret is missing, too short, or reused')
+    return NextResponse.json({ error: 'Pemulihan belum aktif. Perbarui ADMIN_RECOVERY_TOKEN di Settings → Vars dengan token acak berbeda minimal 32 karakter.' }, { status: 503 })
   }
 
   try {
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Periksa kembali data formulir.' }, { status: 400 })
   if (!tokenMatches(parsed.data.token, recoveryToken)) {
     console.warn('[admin-recovery] Invalid one-time recovery token submitted')
-    return NextResponse.json({ error: 'Token tidak cocok. Masukkan ADMIN_BOOTSTRAP_TOKEN yang sama dengan saat setup Super Admin.' }, { status: 401 })
+    return NextResponse.json({ error: 'Token pemulihan tidak cocok. Masukkan ADMIN_RECOVERY_TOKEN dari Settings → Vars.' }, { status: 401 })
   }
 
   try {
@@ -107,7 +108,7 @@ export async function POST(request: Request) {
 
     if (result === 'not-found') return NextResponse.json({ error: 'Tidak ada akun Super Admin dengan email tersebut.' }, { status: 404 })
     if (result === 'inactive') return NextResponse.json({ error: 'Akun Super Admin sedang dinonaktifkan. Hubungi administrator sistem.' }, { status: 403 })
-    if (result === 'already-used') return NextResponse.json({ error: 'Token setup ini sudah digunakan untuk reset. Untuk reset berikutnya, minta administrator sistem mengatur proses pemulihan baru.' }, { status: 409 })
+    if (result === 'already-used') return NextResponse.json({ error: 'Token pemulihan ini sudah digunakan satu kali. Ganti ADMIN_RECOVERY_TOKEN di Settings → Vars dengan nilai acak baru jika perlu reset lagi.' }, { status: 409 })
     if (result === 'credential-missing') return NextResponse.json({ error: 'Akun tidak memiliki kredensial kata sandi. Hubungi administrator sistem.' }, { status: 409 })
 
     return NextResponse.json({ ok: true }, { status: 200 })
