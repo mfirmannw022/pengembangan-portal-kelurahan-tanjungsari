@@ -8,8 +8,9 @@ import { auth } from '@/lib/auth'
 
 export const metadata: Metadata = { title: 'Login Admin | Portal Tanjungsari' }
 
-export default async function AdminLoginPage() {
+export default async function AdminLoginPage({ searchParams }: { searchParams: Promise<{ recovered?: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() })
+  const params = await searchParams
   if ((session?.user.role === 'ADMIN' || session?.user.role === 'SUPER_ADMIN') && session.user.active !== false) redirect('/admin')
 
   return (
@@ -24,6 +25,11 @@ export default async function AdminLoginPage() {
         <p className="mt-2 mb-7 text-sm leading-relaxed text-muted-foreground">
           Gunakan akun yang diundang oleh Super Admin. Akun warga dan pendaftaran publik tidak diaktifkan.
         </p>
+        {params.recovered === 'success' && (
+          <p role="status" className="mb-5 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
+            Sandi berhasil diperbarui. Masuk menggunakan sandi baru yang Anda buat pada halaman pemulihan.
+          </p>
+        )}
         <AdminLoginForm />
       </section>
     </main>
