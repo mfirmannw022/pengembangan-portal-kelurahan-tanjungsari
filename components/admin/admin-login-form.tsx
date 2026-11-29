@@ -2,11 +2,9 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
 
 export function AdminLoginForm() {
-  const router = useRouter()
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
@@ -16,20 +14,41 @@ export function AdminLoginForm() {
     setError('')
     setPending(true)
 
-    const result = await authClient.signIn.email({
-      email: String(formData.get('email') ?? '').trim(),
-      password: String(formData.get('password') ?? ''),
-      callbackURL: '/admin',
-    })
+    try {
+      const result = await authClient.signIn.email({
+        email: String(formData.get('email') ?? '').trim(),
+        password: String(formData.get('password') ?? ''),
+        callbackURL: '/admin',
+      })
 
-    setPending(false)
-    if (result.error) {
-      setError('Email atau kata sandi tidak sesuai, atau akun tidak memiliki akses admin.')
-      return
+      if (result.error) {
+        setError('Email atau kata sandi tidak sesuai, atau akun tidak memiliki akses admin.')
+        return
+      }
+
+      const sessionResponse = await fetch('/api/auth/get-session', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
+      const currentSession = await sessionResponse.json().catch(() => null)
+      const currentUser = currentSession?.user
+      if (
+        !sessionResponse.ok ||
+        !currentUser ||
+        !['ADMIN', 'SUPER_ADMIN'].includes(currentUser.role) ||
+        currentUser.active === false
+      ) {
+        setError('Login diterima, tetapi sesi belum terbaca oleh browser. Muat ulang halaman dan coba lagi; jika tetap gagal, kirim pesan ini tanpa menyertakan sandi atau token.')
+        return
+      }
+
+      window.location.assign('/admin')
+    } catch {
+      setError('Tidak dapat menyelesaikan login. Periksa koneksi lalu coba lagi.')
+    } finally {
+      setPending(false)
     }
-
-    router.replace('/admin')
-    router.refresh()
   }
 
   return (
